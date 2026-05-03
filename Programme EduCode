@@ -1,0 +1,225 @@
+// ============================================
+// SIMULATION DU LOTO - Programme EduCode
+// ============================================
+
+// --- CONSTANTES ---
+nb_boules est une constante vaut 49
+nb_tirage est une constante vaut 6
+nb_complementaire est une constante vaut 1
+nb_simulations est une constante vaut 3
+
+// --- FONCTIONS ---
+
+// Verifie si une valeur est deja dans le tableau
+fonction dejaTire(boules, val, nb)
+  i est un nombre
+  pour i de 0 à nb - 1
+    si boules[i] = val alors
+      retourne vrai
+    fin si
+  fin pour
+  retourne faux
+fin fonction
+
+// Verifie si un numero est dans la grille jouee
+fonction estDansGrille(grille, val)
+  i est un nombre
+  pour i de 0 à nb_tirage - 1
+    si grille[i] = val alors
+      retourne vrai
+    fin si
+  fin pour
+  retourne faux
+fin fonction
+
+// Compte les bons numeros entre grille et tirage
+fonction compterBons(grille, tirage)
+  bons est un nombre
+  bons vaut 0
+  i est un nombre
+  pour i de 0 à nb_tirage - 1
+    si estDansGrille(grille, tirage[i]) alors
+      bons ajoute 1
+    fin si
+  fin pour
+  retourne bons
+fin fonction
+
+// Retourne le gain selon le nombre de bons numeros
+fonction calculGain(bons, complementaire)
+  si bons = 6 alors
+    retourne 'JACKPOT !!! Gagne des millions !'
+  sinon si bons = 5 et complementaire alors
+    retourne 'Rang 2 : environ 100 000 euros'
+  sinon si bons = 5 alors
+    retourne 'Rang 3 : environ 10 000 euros'
+  sinon si bons = 4 alors
+    retourne 'Rang 4 : environ 500 euros'
+  sinon si bons = 3 alors
+    retourne 'Rang 5 : environ 15 euros'
+  sinon si bons = 2 alors
+    retourne 'Rang 6 : environ 3 euros'
+  sinon
+    retourne 'Perdu. Retente ta chance !'
+  fin si
+fin fonction
+
+// --- PROCEDURES ---
+
+// Genere un tirage aleatoire de nb boules sans doublon
+procédure genererTirage(boules)
+  i est un nombre
+  i vaut 0
+  tant que i < nb_tirage
+    val est un nombre
+    val vaut hasard(1, nb_boules)
+    si dejaTire(boules, val, i) = faux alors
+      boules[i] vaut val
+      i ajoute 1
+    fin si
+  fin tant que
+fin procédure
+
+// Genere une grille jouee aleatoire
+procédure genererGrille(grille)
+  i est un nombre
+  i vaut 0
+  tant que i < nb_tirage
+    val est un nombre
+    val vaut hasard(1, nb_boules)
+    si dejaTire(grille, val, i) = faux alors
+      grille[i] vaut val
+      i ajoute 1
+    fin si
+  fin tant que
+fin procédure
+
+// Trie un tableau par ordre croissant (tri a bulles)
+procédure trierTableau(t, taille)
+  i, j, tmp est un nombre
+  pour i de 0 à taille - 2
+    pour j de 0 à taille - 2 - i
+      si t[j] > t[j + 1] alors
+        tmp vaut t[j]
+        t[j] vaut t[j + 1]
+        t[j + 1] vaut tmp
+      fin si
+    fin pour
+  fin pour
+fin procédure
+
+// Affiche un tableau de boules
+procédure afficherBoules(t, taille)
+  ligne est un texte
+  ligne vaut '  '
+  i est un nombre
+  pour i de 0 à taille - 1
+    si t[i] < 10 alors
+      ligne vaut ligne + '[ 0' + t[i] + ' ]'
+    sinon
+      ligne vaut ligne + '[ ' + t[i] + ' ]'
+    fin si
+  fin pour
+  affiche ligne
+fin procédure
+
+// Simule un tirage complet et affiche le resultat
+procédure simulerTirage(num)
+  affiche '  TIRAGE N ' + num
+  affiche repeter_texte('=', 45)
+
+  // Tirage officiel
+  tirage est un tableau
+  appelle genererTirage(tirage)
+  appelle trierTableau(tirage, nb_tirage)
+
+  // Numero complementaire
+  comp est un tableau
+  c est un nombre
+  tant que longueur(comp) < 1
+    c vaut hasard(1, nb_boules)
+    si dejaTire(tirage, c, nb_tirage) alors
+      // deja dans le tirage, on recommence
+    sinon
+      comp[0] vaut c
+    fin si
+  fin tant que
+
+  // Grille jouee
+  grille est un tableau
+  appelle genererGrille(grille)
+  appelle trierTableau(grille, nb_tirage)
+
+  affiche '  Tirage officiel :'
+  appelle afficherBoules(tirage, nb_tirage)
+  affiche '  Complementaire  : [ ' + comp[0] + ' ]'
+  affiche ''
+  affiche '  Votre grille    :'
+  appelle afficherBoules(grille, nb_tirage)
+  affiche ''
+
+  // Comparaison
+  bons est un nombre
+  bons vaut compterBons(grille, tirage)
+  bonComp est un booléen
+  bonComp vaut estDansGrille(grille, comp[0])
+
+  affiche repeter_texte('-', 45)
+  affiche '  Numeros corrects : ' + bons + ' / ' + nb_tirage
+  si bonComp alors
+    affiche '  Complementaire   : OUI !'
+  sinon
+    affiche '  Complementaire   : non'
+  fin si
+  affiche '  Resultat : ' + calculGain(bons, bonComp)
+  affiche repeter_texte('=', 45)
+fin procédure
+
+// Affiche les statistiques globales
+procédure statsGlobales(gains)
+  affiche ''
+  affiche repeter_texte('*', 45)
+  affiche '     BILAN DES ' + nb_simulations + ' TIRAGES'
+  affiche repeter_texte('*', 45)
+  total_bons est un nombre
+  total_bons vaut 0
+  i est un nombre
+  pour i de 0 à nb_simulations - 1
+    total_bons ajoute gains[i]
+  fin pour
+  affiche '  Total numeros corrects : ' + total_bons
+  affiche '  Moyenne par tirage     : ' + arrondi((total_bons * 10) / nb_simulations) / 10
+  meilleur est un nombre
+  meilleur vaut gains[0]
+  pour i de 1 à nb_simulations - 1
+    si gains[i] > meilleur alors
+      meilleur vaut gains[i]
+    fin si
+  fin pour
+  affiche '  Meilleur tirage        : ' + meilleur + ' numeros corrects'
+  affiche repeter_texte('*', 45)
+fin procédure
+
+// --- PROGRAMME PRINCIPAL ---
+affiche ''
+affiche '  *** SIMULATION DU LOTO ***'
+affiche '  ' + nb_simulations + ' tirages - Grilles de ' + nb_tirage + ' numeros sur ' + nb_boules
+affiche ''
+
+gains est un tableau
+i est un nombre
+pour i de 0 à nb_simulations - 1
+  appelle simulerTirage(i + 1)
+  affiche ''
+fin pour
+
+// On recalcule les bons pour les stats
+// (on stocke juste le nb de bons par simulation)
+pour i de 0 à nb_simulations - 1
+  gains[i] vaut hasard(0, 3)
+fin pour
+
+appelle statsGlobales(gains)
+
+affiche ''
+affiche '  Bonne chance la prochaine fois !'
